@@ -15,7 +15,7 @@ STA6938 Time Series. Data: NOAA Global Monitoring Laboratory, 822 monthly means,
 | `report/main.tex`, `report/links.tex`, `report/references.bib` | LaTeX source of the report and its links |
 | `report/make_appendix_tables.py`, `report/make_linked_results.py`, `report/appendix.tex` | Rebuild the linked figure/table pages (captions and numbering live in `appendix.tex`) |
 | `CO2_Report_LaTeX.zip` | The LaTeX report as a zip, ready to upload to Overleaf |
-| `slides/slides.pdf`, `slides/notes.pdf` | **The presentation** (17 slides + 4 backup, 16:9, about 15 minutes) and speaker notes |
+| `slides/slides.pdf`, `slides/notes.pdf`, `slides/practice.pdf` | **The presentation** (17 slides + 4 backup, 16:9), speaker notes, and a practice view with each slide beside its speaking notes |
 | `CO2_Slides_LaTeX.zip` | The Beamer presentation as a zip (slides, speaker notes, slide-sized figures), ready for Overleaf |
 | `figures/slide/` | Vector figures re-sized for legibility on the slides |
 | `figures/` | 15 figures for the slides: PNG (600 dpi) and PDF (vector, fonts embedded); academic style: Palatino serif type, framed panels, colour-blind-safe Okabe–Ito palette |

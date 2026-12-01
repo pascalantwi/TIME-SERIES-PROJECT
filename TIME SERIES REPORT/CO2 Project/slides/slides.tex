@@ -1,12 +1,18 @@
 % =============================================================================
 %  STA6938 Time Series -- Final Project Presentation (15 minutes)
 %  Monthly Atmospheric CO2 at Mauna Loa, 1958--2026
-%  Compile: pdflatex slides   (speaker notes: pdflatex notes)
+%  Compile: pdflatex slides   (speaker notes: pdflatex notes;
+%           practice view, slide + notes side by side: pdflatex practice)
 % =============================================================================
 \documentclass[aspectratio=169,11pt,xcolor=table]{beamer}
 
 \ifdefined\shownotes
   \setbeameroption{show only notes}
+\fi
+\ifdefined\practiceview
+  \usepackage{pgfpages}
+  \setbeameroption{show notes on second screen=right}
+  \setbeamerfont{note page}{size=\normalsize}
 \fi
 
 % ---- Theme -------------------------------------------------------------------
@@ -131,7 +137,7 @@
 \column{0.52\textwidth}
 \begin{itemize}
   \item Mauna Loa Observatory, Hawaii: the longest continuous direct \co\ record, started by C.~D.~Keeling in 1958.
-  \item \textbf{Source:} NOAA Global Monitoring Laboratory [2],\\ {\small\url{https://gml.noaa.gov/ccgg/trends/data.html}}
+  \item \textbf{Source:} NOAA Global Monitoring Laboratory [2], \href{https://gml.noaa.gov/ccgg/trends/data.html}{\small gml.noaa.gov/ccgg/trends}
   \item \textbf{Variable:} monthly mean mole fraction, in parts per million (ppm).
   \item Real, public and never analyzed by me before; a large sample for time series modeling.
 \end{itemize}
