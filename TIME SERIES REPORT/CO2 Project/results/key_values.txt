@@ -526,3 +526,143 @@ Non-seasonal ARIMA with drift      0.5427777 97.46377       276
 
 == pi_width_end ==
 [1] 6.880567
+
+== acc_res ==
+$final
+$final$est
+      ma1      sma1 
+0.3884770 0.8699834 
+
+$final$se
+       ma1       sma1 
+0.03669947 0.01696439 
+
+$final$var_d
+[1] 0.1948021
+
+$final$acf1_d
+[1] -0.2804673
+
+$final$lb24_p
+[1] 0.5315694
+
+$final$roll_rmse
+[1] 0.5523143
+
+$final$roll_cov
+[1] 96.01449
+
+$final$hold_rmse
+[1] 1.109759
+
+$final$hold_cov
+[1] 97.22222
+
+$final$fc440
+[1] "Apr 2030"
+
+$final$fc_dec2030
+[1] 439.0305
+
+
+$d2
+$d2$est
+      ma1      sma1 
+0.9999340 0.9053275 
+
+$d2$se
+        ma1        sma1 
+0.004043997 0.015867308 
+
+$d2$var_d
+[1] 0.4981215
+
+$d2$acf1_d
+[1] -0.5845377
+
+$d2$lb24_p
+[1] 5.357907e-09
+
+$d2$roll_rmse
+[1] 0.5431198
+
+$d2$roll_cov
+[1] 97.82609
+
+$d2$hold_rmse
+[1] 0.859787
+
+$d2$hold_cov
+[1] 100
+
+$d2$fc440
+[1] "Mar 2030"
+
+$d2$fc_dec2030
+[1] 440.2771
+
+
+$const
+$const$est
+        ma1        sma1           c 
+0.397465796 0.880350508 0.002269281 
+
+$const$se
+         ma1         sma1            c 
+0.0370045005 0.0165047962 0.0009016874 
+
+$const$var_d
+[1] 0.1948021
+
+$const$acf1_d
+[1] -0.2804673
+
+$const$lb24_p
+[1] 0.4449709
+
+$const$roll_rmse
+[1] 0.5117473
+
+$const$roll_cov
+[1] 96.01449
+
+$const$hold_rmse
+[1] 0.7968644
+
+$const$hold_cov
+[1] 100
+
+$const$fc440
+[1] "Mar 2030"
+
+$const$fc_dec2030
+[1] 440.1577
+
+
+
+== c_hat ==
+          c 
+0.002269281 
+
+== c_se ==
+           c 
+0.0009016874 
+
+== c_z ==
+       c 
+2.516705 
+
+== c_p ==
+         c 
+0.01184581 
+
+== c_growth_per_year ==
+         c 
+0.02723137 
+
+== c_growth_60yr ==
+       c 
+1.835848 
+
+== c_fc_diff_dec2030 ==
+[1] 1.12724

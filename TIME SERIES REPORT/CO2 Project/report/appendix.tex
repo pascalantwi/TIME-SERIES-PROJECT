@@ -89,6 +89,12 @@
 \label{fig:lb}
 \end{figure}
 
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{fig16_second_difference_vs_constant}
+\caption{Second regular difference versus a constant for the accelerating trend: (a) $W_t=\nabla\nabla_{12}X_t$ ($d=1$, $D=1$); (b) the series after a second regular difference ($d=2$, $D=1$), on the same scale; (c) its ACF, with lag-1 autocorrelation below $-0.5$; (d) the 12-month increase $\nabla_{12}X_t$ with the linear rise implied by the estimated constant $\hat c$.}
+\label{fig:accel}
+\end{figure}
+
 % ---- Section 7: forecasting -------------------------------------------------------
 \begin{figure}[H]\centering
 \includegraphics[width=0.95\textwidth]{fig15_rolling_origin_accuracy.pdf}
@@ -131,6 +137,7 @@
 \apptable{tab09_residual_diagnostics}{Residual diagnostics for the final model, the final model with the five outlying months set to missing, and the alternative ARIMA$(1,1,1)\times(0,1,1)_{12}$.}{tab:diag}
 \apptable{tab10_outlying_months}{Months with standardized residuals beyond $\pm3$.}{tab:outliers}
 \apptable{tab11_sensitivity_estimates}{Sensitivity of the estimates to the five outlying months.}{tab:sens}
+\apptable{tab18_second_difference_vs_constant}{Second regular difference ($d=2$) versus a constant $c$ in the selected model: estimates, over-differencing checks and forecast accuracy.}{tab:accel}
 \apptable{tab17_rolling_origin_accuracy}{Rolling-origin accuracy of 12-month-ahead forecasts (23 origins, August 2000--2022).}{tab:rolling}
 \apptable{tab12_holt_winters_parameters}{Holt--Winters smoothing parameters, full sample.}{tab:hw}
 \apptable{tab13_holdout_accuracy}{Hold-out forecast accuracy, September 2023 to August 2026.}{tab:holdout}

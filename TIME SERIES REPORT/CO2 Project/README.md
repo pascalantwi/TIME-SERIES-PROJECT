@@ -11,15 +11,15 @@ STA6938 Time Series. Data: NOAA Global Monitoring Laboratory, 822 monthly means,
 | Path | What it is |
 |---|---|
 | `report/main.pdf` | **The report** (5 pages; no figures or tables inside). Every "Figure n" / "Table n" in the text is a link that opens the captioned figure or table online; every [n] links to the reference list, and each reference links online |
-| `linked_results/` | The 15 figures and 17 tables the report links to (`Figure_NN.png`, `Table_NN.png`) and `Supplement_Figures_and_Tables.pdf` with all of them |
+| `linked_results/` | The 16 figures and 18 tables the report links to (`Figure_NN.png`, `Table_NN.png`) and `Supplement_Figures_and_Tables.pdf` with all of them |
 | `report/main.tex`, `report/links.tex`, `report/references.bib` | LaTeX source of the report and its links |
 | `report/make_appendix_tables.py`, `report/make_linked_results.py`, `report/appendix.tex` | Rebuild the linked figure/table pages (captions and numbering live in `appendix.tex`) |
 | `CO2_Report_LaTeX.zip` | The LaTeX report as a zip, ready to upload to Overleaf |
 | `slides/slides.pdf`, `slides/notes.pdf`, `slides/practice.pdf` | **The presentation** (17 slides + 4 backup, 16:9), speaker notes, and a practice view with each slide beside its speaking notes |
 | `CO2_Slides_LaTeX.zip` | The Beamer presentation as a zip (slides, speaker notes, slide-sized figures), ready for Overleaf |
 | `figures/slide/` | Vector figures re-sized for legibility on the slides |
-| `figures/` | 15 figures for the slides: PNG (600 dpi) and PDF (vector, fonts embedded); academic style: Palatino serif type, framed panels, colour-blind-safe Okabe–Ito palette |
-| `tables/` | 17 tables for the slides: CSV (Excel/PowerPoint) and `.tex` (Beamer, `booktabs`) |
+| `figures/` | 16 figures for the slides: PNG (600 dpi) and PDF (vector, fonts embedded); academic style: Palatino serif type, framed panels, colour-blind-safe Okabe–Ito palette |
+| `tables/` | 18 tables for the slides: CSV (Excel/PowerPoint) and `.tex` (Beamer, `booktabs`) |
 | `R/co2_analysis.R` | The full analysis; regenerates every figure, table and number |
 | `results/key_values.txt` | Every number quoted in the report |
 | `data/CO2_MaunaLoa_monthly.csv` | The data |
@@ -43,6 +43,7 @@ STA6938 Time Series. Data: NOAA Global Monitoring Laboratory, 822 monthly means,
 | `fig13_forecast_to_2030` | Forecast to December 2030 with 80% and 95% intervals | 7. Forecasting |
 | `fig14_residual_acf_by_model_family` | Residual ACF of the best ARMA, ARIMA, regression-with-ARMA-errors and seasonal ARIMA models | 4. Model families |
 | `fig15_rolling_origin_accuracy` | Rolling-origin RMSE and coverage (23 origins, 276 forecasts) | 7. Forecasting |
+| `fig16_second_difference_vs_constant` | Second regular difference (d = 2) versus a constant for the accelerating trend | 6. Remedial methods |
 
 ## Tables
 
@@ -65,6 +66,7 @@ STA6938 Time Series. Data: NOAA Global Monitoring Laboratory, 822 monthly means,
 | `tab15_regression_autocorrelated_errors` | Regression with ARMA errors: AR coefficients near a unit root |
 | `tab16_model_families` | The four model families compared: residual checks and hold-out accuracy |
 | `tab17_rolling_origin_accuracy` | Rolling-origin forecast accuracy (23 origins, 12 months ahead) |
+| `tab18_second_difference_vs_constant` | d = 2 versus a constant: estimates, over-differencing checks, forecast accuracy |
 
 To use a table in Beamer, put `\usepackage{booktabs}` and `\usepackage[utf8]{inputenc}` in the preamble and `\input{tables/tab13_holdout_accuracy.tex}` on the slide.
 

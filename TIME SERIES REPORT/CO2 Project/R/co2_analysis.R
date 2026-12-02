@@ -36,7 +36,8 @@ slide_dims <- list(
   fig08_acf_pacf_differenced = c(4.3, 4.3), fig09_regression_residuals = c(5.6, 3.3),
   fig10_final_model_residual_diagnostics = c(5.4, 4.3), fig11_ljung_box_pvalues = c(6.6, 3.4),
   fig12_holdout_forecast_comparison = c(6.6, 3.6), fig13_forecast_to_2030 = c(5.4, 3.9),
-  fig14_residual_acf_by_model_family = c(6.8, 4.3), fig15_rolling_origin_accuracy = c(6.0, 3.0))
+  fig14_residual_acf_by_model_family = c(6.8, 4.3), fig15_rolling_origin_accuracy = c(6.0, 3.0),
+  fig16_second_difference_vs_constant = c(6.8, 4.3))
 save_tab <- function(df, name, align = NULL) {
   write.csv(df, file.path("tables", paste0(name, ".csv")), row.names = FALSE)
   tex <- kbl(df, format = "latex", booktabs = TRUE, align = align, linesep = "", escape = TRUE, row.names = FALSE)
@@ -401,6 +402,53 @@ keep("fc_year_means", tapply(fc_df$Forecast, substr(fc_df$Month, 5, 8), mean))
 keep("hw_dec2030", fc_df$HoltWinters[nrow(fc_df)])
 keep("pi_width_1", fc_df$Upper95[1] - fc_df$Lower95[1]); keep("pi_width_end", fc_df$Upper95[nrow(fc_df)] - fc_df$Lower95[nrow(fc_df)])
 
+# ---- 12. Accelerating trend: second regular difference versus a constant ------------
+# (1 - B^12) = (1 - B)(1 + B + ... + B^11), so W_t already contains two regular differences;
+# d = 2 would add a third. The acceleration is modeled instead by a constant c in
+# (1-B)(1-B^12) X_t = c + (1 - theta B)(1 - Theta B^12) Z_t, fitted as the regressor t^2/24,
+# because (1-B)(1-B^12) t^2 = 24.
+dd2 <- diff(dd)
+qx <- function(idx) matrix(idx^2 / 24, ncol = 1, dimnames = list(NULL, "c"))
+fit_d2 <- Arima(x, order = c(0, 2, 1), seasonal = c(0, 1, 1), method = "ML")
+fit_c  <- Arima(x, order = c(0, 1, 1), seasonal = c(0, 1, 1), xreg = qx(1:n), method = "ML")
+par_label["c"] <- "c (constant)"
+acc_models <- list(
+  final = list(label = "Final: ARIMA(0,1,1)×(0,1,1)[12]", diff = "d = 1, D = 1", fit = fit_ml, dser = dd,
+               fitter = function(y, idx) Arima(y, order = c(0, 1, 1), seasonal = c(0, 1, 1))),
+  d2    = list(label = "Second difference: ARIMA(0,2,1)×(0,1,1)[12]", diff = "d = 2, D = 1", fit = fit_d2, dser = dd2,
+               fitter = function(y, idx) Arima(y, order = c(0, 2, 1), seasonal = c(0, 1, 1))),
+  const = list(label = "Final model with constant c", diff = "d = 1, D = 1", fit = fit_c, dser = dd,
+               fitter = function(y, idx) Arima(y, order = c(0, 1, 1), seasonal = c(0, 1, 1), xreg = qx(idx))))
+fc_model <- function(fit, idx_future) {
+  if (is.null(fit$xreg)) forecast(fit, h = length(idx_future), level = 95)
+  else forecast(fit, xreg = qx(idx_future), level = 95)
+}
+acc_res <- lapply(acc_models, function(m) {
+  # rolling origin (same 23 origins as above) and the 36-month hold-out
+  err <- NULL; cov <- NULL
+  for (o in origins) {
+    fo <- fc_model(m$fitter(ts(x[1:o], start = c(1958, 3), frequency = 12), 1:o), (o + 1):(o + roll_h))
+    a <- x[(o + 1):(o + roll_h)]
+    err <- c(err, a - fo$mean); cov <- c(cov, a >= fo$lower & a <= fo$upper)
+  }
+  fh <- fc_model(m$fitter(tr, 1:(n - H)), (n - H + 1):n)
+  ff <- fc_model(m$fit, (n + 1):(n + h_end))
+  b <- bj_sign(m$fit); se <- sqrt(diag(m$fit$var.coef))
+  e <- as.numeric(resid(m$fit))
+  list(est = b, se = se, var_d = var(m$dser), acf1_d = acf(m$dser, 1, plot = FALSE)$acf[2],
+       lb24_p = Box.test(e, 24, "Ljung-Box", fitdf = 2)$p.value,
+       roll_rmse = sqrt(mean(err^2)), roll_cov = 100 * mean(cov),
+       hold_rmse = sqrt(mean((te - fh$mean)^2)), hold_cov = 100 * mean(te >= fh$lower & te <= fh$upper),
+       fc440 = fc_df$Month[which(as.numeric(ff$mean) > 440)[1]], fc_dec2030 = as.numeric(ff$mean)[h_end],
+       fc_mean = as.numeric(ff$mean))
+})
+c_hat <- acc_res$const$est["c"]; c_se <- acc_res$const$se["c"]
+keep("acc_res", lapply(acc_res, function(r) r[names(r) != "fc_mean"]))
+keep("c_hat", c_hat); keep("c_se", c_se); keep("c_z", c_hat / c_se); keep("c_p", 2 * pnorm(-abs(c_hat / c_se)))
+keep("c_growth_per_year", 12 * c_hat)                  # yearly rise in the 12-month growth rate (ppm/yr per year)
+keep("c_growth_60yr", 12 * c_hat * (tm[n] - tm[13]))   # implied rise in the growth rate over the record
+keep("c_fc_diff_dec2030", acc_res$const$fc_dec2030 - acc_res$final$fc_dec2030)
+
 # =============================================================================
 # TABLES (CSV + LaTeX booktabs, for the slides)
 # =============================================================================
@@ -689,6 +737,48 @@ p <- ggplot(fam_acf, aes(lag, r)) +
   labs(x = "Lag (months)", y = "Residual ACF") + theme_slide(12) +
   theme(strip.text = element_text(face = "bold", hjust = 0, colour = ink, size = rel(0.85)))
 save_fig(p, "fig14_residual_acf_by_model_family", h = 6)
+
+# ---- Second differencing versus a constant: table and figure ---------------------
+ar_ <- acc_res; cell <- function(r, k) if (k %in% names(r$est)) paste0(f(r$est[k], 4), " (", f(r$se[k], 4), ")") else "--"
+save_tab(data.frame(
+  Statistic = c("Differencing", "theta_1 (SE)", "Theta_1 (SE)", "c (SE)", "Variance of differenced series",
+                "Lag-1 ACF of differenced series", "Residual Ljung-Box Q(24) p",
+                "Rolling RMSE (ppm)", "Rolling 95% coverage (%)", "Hold-out RMSE (ppm)", "Hold-out 95% coverage (%)",
+                "Forecast first above 440 ppm", "Forecast for Dec 2030 (ppm)"),
+  `Final model` = sapply(list(ar_$final), function(r) c(acc_models$final$diff, cell(r, "ma1"), cell(r, "sma1"), cell(r, "c"),
+                         f(r$var_d, 3), f(r$acf1_d, 3), fp(r$lb24_p), f(r$roll_rmse, 3), f(r$roll_cov, 1),
+                         f(r$hold_rmse, 3), f(r$hold_cov, 1), r$fc440, f(r$fc_dec2030))),
+  `Second difference` = sapply(list(ar_$d2), function(r) c(acc_models$d2$diff, cell(r, "ma1"), cell(r, "sma1"), cell(r, "c"),
+                         f(r$var_d, 3), f(r$acf1_d, 3), fp(r$lb24_p), f(r$roll_rmse, 3), f(r$roll_cov, 1),
+                         f(r$hold_rmse, 3), f(r$hold_cov, 1), r$fc440, f(r$fc_dec2030))),
+  `Final model with constant` = sapply(list(ar_$const), function(r) c(acc_models$const$diff, cell(r, "ma1"), cell(r, "sma1"), cell(r, "c"),
+                         f(r$var_d, 3), f(r$acf1_d, 3), fp(r$lb24_p), f(r$roll_rmse, 3), f(r$roll_cov, 1),
+                         f(r$hold_rmse, 3), f(r$hold_cov, 1), r$fc440, f(r$fc_dec2030))),
+  check.names = FALSE), "tab18_second_difference_vs_constant", "lccc")
+
+ylim_w <- range(c(dd, dd2))
+w_panel <- function(v, start, title) {
+  ggplot(data.frame(Date = dates[start:n], v = as.numeric(v)), aes(Date, v)) +
+    geom_hline(yintercept = 0, colour = ink2, linewidth = 0.3) +
+    geom_line(colour = c_blue, linewidth = 0.35) +
+    scale_x_date(breaks = as.Date(paste0(seq(1960, 2020, 20), "-01-01")), date_labels = "%Y") +
+    coord_cartesian(ylim = ylim_w) + labs(title = title, x = NULL, y = "ppm") + theme_slide()
+}
+pa <- w_panel(dd, 14, sprintf("(a) d = 1, D = 1 (selected): variance %.3f", var(dd)))
+pb <- w_panel(dd2, 15, sprintf("(b) d = 2, D = 1: variance %.3f", var(dd2)))
+pc <- acf_panel(dd2, sprintf("(c) ACF after d = 2: lag 1 = %.3f", acf(dd2, 1, plot = FALSE)$acf[2]), 36) +
+  coord_cartesian(ylim = c(-0.65, 0.3))
+gdf2 <- data.frame(Date = dates[-(1:12)], g = as.numeric(d12), tt = 13:n)
+gdf2$fit <- mean(gdf2$g) + c_hat * (gdf2$tt - mean(gdf2$tt))
+pd <- ggplot(gdf2, aes(Date)) +
+  geom_line(aes(y = g), colour = c_blue, linewidth = 0.35) +
+  geom_line(aes(y = fit), colour = c_orange, linewidth = 1.1) +
+  annotate("label", x = as.Date("1962-01-01"), y = max(gdf2$g) - 0.2, hjust = 0, size = 3.4, fill = "white", label.size = 0,
+           label = sprintf("Slope implied by c = %.4f:\n+%.3f ppm/yr each year", c_hat, 12 * c_hat)) +
+  scale_x_date(breaks = as.Date(paste0(seq(1960, 2020, 20), "-01-01")), date_labels = "%Y") +
+  labs(title = "(d) 12-month increase and the constant", x = NULL, y = "ppm per year") + theme_slide()
+save_fig((pa | pb) / (pc | pd) + plot_layout(guides = "collect") & theme(legend.position = "bottom", legend.justification = "left"),
+         "fig16_second_difference_vs_constant", h = 6.5)
 
 # ---- Key values used in the report ----------------------------------------------
 sink("results/key_values.txt")

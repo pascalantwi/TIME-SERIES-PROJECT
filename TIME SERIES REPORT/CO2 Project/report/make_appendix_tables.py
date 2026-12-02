@@ -59,5 +59,8 @@ for src in sorted(SRC.glob("*.tex")):
     tex = tex.replace(r"& $z$ & p &", r"& $z$ & $p$ &")
     tex = re.sub(r"(?m)^t & ", r"$t$ & ", tex)
     tex = tex.replace(r"\begin{tabular}[t]", r"\begin{tabular}")
+    for a, b in [("d = 1, D = 1", "$d=1$, $D=1$"), ("d = 2, D = 1", "$d=2$, $D=1$"),
+                 ("c (SE)", "$c$ (SE)"), ("$Q(24)$ p &", "$Q(24)$ $p$ &"), ("constant c", "constant $c$")]:
+        tex = tex.replace(a, b)
     (OUT / src.name).write_text(tex + "\n", encoding="utf-8")
     print("wrote", OUT / src.name)
