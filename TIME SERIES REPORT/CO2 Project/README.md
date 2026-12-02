@@ -10,7 +10,7 @@ STA6938 Time Series. Data: NOAA Global Monitoring Laboratory, 822 monthly means,
 
 | Path | What it is |
 |---|---|
-| `report/main.pdf` | **The report** (5 pages; no figures or tables inside). Every "Figure n" / "Table n" in the text is a link that opens the captioned figure or table online; every [n] links to the reference list, and each reference links online |
+| `report/Pascal_Antwi_Final_Report_New.pdf` | **The report** (5 pages; no figures or tables inside). Every "Figure n" / "Table n" in the text is a link that opens the captioned figure or table online; every [n] links to the reference list, and each reference links online |
 | `linked_results/` | The 16 figures and 18 tables the report links to (`Figure_NN.png`, `Table_NN.png`) and `Supplement_Figures_and_Tables.pdf` with all of them |
 | `report/main.tex`, `report/links.tex`, `report/references.bib` | LaTeX source of the report and its links |
 | `report/make_appendix_tables.py`, `report/make_linked_results.py`, `report/appendix.tex` | Rebuild the linked figure/table pages (captions and numbering live in `appendix.tex`) |
