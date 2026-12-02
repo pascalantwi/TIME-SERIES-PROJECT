@@ -37,7 +37,7 @@ slide_dims <- list(
   fig10_final_model_residual_diagnostics = c(5.4, 4.3), fig11_ljung_box_pvalues = c(6.6, 3.4),
   fig12_holdout_forecast_comparison = c(6.6, 3.6), fig13_forecast_to_2030 = c(5.4, 3.9),
   fig14_residual_acf_by_model_family = c(6.8, 4.3), fig15_rolling_origin_accuracy = c(6.0, 3.0),
-  fig16_second_difference_vs_constant = c(6.8, 4.3))
+  fig16_second_difference_vs_constant = c(6.0, 4.6))
 save_tab <- function(df, name, align = NULL) {
   write.csv(df, file.path("tables", paste0(name, ".csv")), row.names = FALSE)
   tex <- kbl(df, format = "latex", booktabs = TRUE, align = align, linesep = "", escape = TRUE, row.names = FALSE)
@@ -767,7 +767,11 @@ w_panel <- function(v, start, title) {
 pa <- w_panel(dd, 14, sprintf("(a) d = 1, D = 1 (selected): variance %.3f", var(dd)))
 pb <- w_panel(dd2, 15, sprintf("(b) d = 2, D = 1: variance %.3f", var(dd2)))
 pc <- acf_panel(dd2, sprintf("(c) ACF after d = 2: lag 1 = %.3f", acf(dd2, 1, plot = FALSE)$acf[2]), 36) +
-  coord_cartesian(ylim = c(-0.65, 0.3))
+  coord_cartesian(ylim = c(-0.65, 0.35))
+pacf_dd2 <- pacf(dd2, 3, plot = FALSE)$acf
+keep("pacf_dd2_1_3", pacf_dd2)
+pp <- acf_panel(dd2, sprintf("(d) PACF after d = 2: lags 1-3 = %.2f, %.2f, %.2f", pacf_dd2[1], pacf_dd2[2], pacf_dd2[3]), 36,
+                partial = TRUE) + coord_cartesian(ylim = c(-0.65, 0.35))
 gdf2 <- data.frame(Date = dates[-(1:12)], g = as.numeric(d12), tt = 13:n)
 gdf2$fit <- mean(gdf2$g) + c_hat * (gdf2$tt - mean(gdf2$tt))
 pd <- ggplot(gdf2, aes(Date)) +
@@ -776,9 +780,9 @@ pd <- ggplot(gdf2, aes(Date)) +
   annotate("label", x = as.Date("1962-01-01"), y = max(gdf2$g) - 0.2, hjust = 0, size = 3.4, fill = "white", label.size = 0,
            label = sprintf("Slope implied by c = %.4f:\n+%.3f ppm/yr each year", c_hat, 12 * c_hat)) +
   scale_x_date(breaks = as.Date(paste0(seq(1960, 2020, 20), "-01-01")), date_labels = "%Y") +
-  labs(title = "(d) 12-month increase and the constant", x = NULL, y = "ppm per year") + theme_slide()
-save_fig((pa | pb) / (pc | pd) + plot_layout(guides = "collect") & theme(legend.position = "bottom", legend.justification = "left"),
-         "fig16_second_difference_vs_constant", h = 6.5)
+  labs(title = "(e) 12-month increase and the constant", x = NULL, y = "ppm per year") + theme_slide()
+save_fig((pa | pb) / (pc | pp) / pd + plot_layout(guides = "collect") & theme(legend.position = "bottom", legend.justification = "left"),
+         "fig16_second_difference_vs_constant", h = 9)
 
 # ---- Key values used in the report ----------------------------------------------
 sink("results/key_values.txt")
